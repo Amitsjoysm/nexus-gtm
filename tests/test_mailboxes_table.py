@@ -108,14 +108,17 @@ def test_the_status_carries_its_reason_and_disconnect_waits_in_the_detail():
 def test_the_style_is_read_here_and_edited_by_an_admin():
     page = _page()
     style = page[page.index("function WritingStyle"):]
-    assert 'to="/settings/email"' in style and "canEdit" in style
-    assert "api.emailStyle(" not in page   # admin-only; the row's own field carries it
+    # The workspace defaults are on this page now (2026-12-03), so the link is an in-page one.
+    assert 'href="#workspace-defaults"' in style and "canEdit" in style
+    assert 'id="workspace-defaults"' in page, "the link has nothing to scroll to"
+    assert "api.emailStyle(" not in page   # EmailStyleCard owns that call, not this page
 
 
 async def test_app_password_mailboxes_are_listed_beside_the_others_without_their_secrets(client):
     """2026-11-04, "multiple mailboxes not visible": mailboxes added with an app password lived only
     in Email defaults. They are listed in My mailboxes too, marked for one-off emails, with nothing
-    of the password or the server."""
+    of the password or the server. This endpoint is what a non-admin sees since the merge
+    (2026-12-03); an admin gets the editable card instead, which is a superset of it."""
     from nexus.models.identity import Tenant
 
     token = await _mailbox(client, "apw")

@@ -17,11 +17,12 @@ from tests.conftest import auth, signup
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "frontend" / "src"
 
-#: Pages that can never be hidden. Dashboard, Accounts, Contacts, Settings and its Members,
-#: Workspace and Email tabs are the product's floor; Billing is where a customer fixes the plan; the
-#: Superadmin console is where a hide is undone.
+#: Pages that can never be hidden. Dashboard, Accounts, Contacts, Settings and its Members and
+#: Workspace tabs are the product's floor; Billing is where a customer fixes the plan; the
+#: Superadmin console is where a hide is undone. (Email defaults was one of these until it merged
+#: into My mailboxes on 2026-12-03; that tab IS hideable, with `module.outreach`.)
 NEVER_HIDDEN = {"/dashboard", "/accounts", "/contacts", "/settings", "/settings/members",
-                "/settings/workspace", "/settings/email", "/settings/billing", "/admin/billing",
+                "/settings/workspace", "/settings/billing", "/admin/billing",
                 "/admin/health"}
 
 

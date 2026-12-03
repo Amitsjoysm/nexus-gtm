@@ -122,6 +122,9 @@ def test_the_mailbox_row_edits_its_own_style_beside_the_signature():
     for label in ('"Tone"', '"Length in words"', '"The first email asks for"', '"Sample emails"'):
         assert label in src
     assert "Workspace default (" in src, "a blank field must say which default it uses"
+    # Those defaults are edited on this same page since Email defaults merged in (2026-12-03):
+    # an admin sees the workspace cards below the table, so a blank field has somewhere to point.
+    assert "<EmailStyleCard />" in src and "<MailboxesCard />" in src
     tabs = (Path(__file__).resolve().parent.parent / "frontend" / "src" / "app"
             / "settingsTabs.tsx").read_text(encoding="utf-8")
-    assert 'label: "Email defaults"' in tabs
+    assert 'label: "Email defaults"' not in tabs, "the merged tab must not come back"

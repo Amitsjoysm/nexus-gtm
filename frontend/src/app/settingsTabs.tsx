@@ -5,7 +5,6 @@ import {
   LinkIcon,
   MailIcon,
   MessageIcon,
-  SendIcon,
   UsersIcon,
 } from "@/components/ui/icons";
 import type { NavItem } from "./nav";
@@ -66,10 +65,6 @@ export const SETTINGS_TABS: SettingsTab[] = [
   {
     to: "/settings/workspace", label: "Workspace", icon: <BuildingIcon />, group: "workspace",
     minRole: "admin", title: "Workspace settings",
-  },
-  {
-    to: "/settings/email", label: "Email defaults", icon: <SendIcon />, group: "workspace",
-    minRole: "admin",
   },
   {
     to: "/settings/billing", label: "Billing", icon: <CreditCardIcon />, group: "workspace",

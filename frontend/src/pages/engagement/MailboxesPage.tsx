@@ -24,6 +24,7 @@ import { useApiClient, useAuth } from "@/app/AuthContext";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDate, timeAgo } from "@/lib/format";
+import { EmailStyleCard, MailboxesCard } from "@/pages/SettingsPage";
 import type {
   AppPasswordMailbox, ConnectedMailbox, MailboxOwnStyle, MailboxProviderState,
 } from "@/lib/types";
@@ -263,23 +264,35 @@ export function MailboxesPage() {
         )}
       </DataState>
 
-      {(appPassword.data?.length ?? 0) > 0 && (
-        <AppPasswordTable rows={appPassword.data ?? []} team={team} canManage={isAdmin} />
+      {/* Settings > Email defaults merged in here (2026-12-03): one page for every mailbox, and
+          for the signature and style a mailbox falls back to. Both endpoints behind these cards
+          want `manage_workspace`, so only an admin is shown them; for everyone else the
+          app-password mailboxes stay the read-only list they already were. The admin card is a
+          superset of that list, so showing it instead loses nothing. */}
+      {isAdmin ? (
+        <section id="workspace-defaults" className={styles.appPassword}>
+          <MailboxesCard />
+          <EmailStyleCard />
+        </section>
+      ) : (appPassword.data?.length ?? 0) > 0 && (
+        <AppPasswordTable rows={appPassword.data ?? []} team={team} />
       )}
     </div>
   );
 }
 
 /**
- * Mailboxes added with an app password (Settings, Email defaults), listed here so every mailbox is
- * seen in one place (2026-11-04). They send one email at a time from a contact; a campaign needs a
- * mailbox connected with Google or Microsoft sign-in, which the note says rather than leaving
- * someone to find out when a campaign has no mailbox to send from.
+ * Mailboxes added with an app password, listed here so every mailbox is seen in one place
+ * (2026-11-04). They send one email at a time from a contact; a campaign needs a mailbox connected
+ * with Google or Microsoft sign-in, which the note says rather than leaving someone to find out
+ * when a campaign has no mailbox to send from.
+ *
+ * This read-only table is what a NON-admin sees. Adding and editing one wants `manage_workspace`,
+ * so an admin gets `MailboxesCard` in its place (2026-12-03) — the same mailboxes, editable.
  */
-function AppPasswordTable({ rows, team, canManage }: {
+function AppPasswordTable({ rows, team }: {
   rows: AppPasswordMailbox[];
   team: boolean;
-  canManage: boolean;
 }) {
   return (
     <section className={styles.appPassword} aria-labelledby="app-password-title">
@@ -288,7 +301,6 @@ function AppPasswordTable({ rows, team, canManage }: {
         <p className={styles.hint}>
           For one email at a time from a contact. Campaigns send from a mailbox connected above
           with Google or Microsoft sign-in.
-          {canManage && <> <Link to="/settings/email" className={styles.inlineLink}>Manage them in Email defaults</Link></>}
         </p>
       </div>
       <Card padding="none" className={styles.tableCard}>
@@ -627,7 +639,7 @@ function MailboxRow({
 /**
  * The tone and shape drafts from this mailbox follow, in force: the mailbox's own fields over the
  * workspace's (2026-11-04). The owner edits theirs beside the signature; an admin edits the
- * workspace defaults in Email defaults.
+ * workspace defaults further down this page (2026-12-03).
  */
 function WritingStyle({ mailbox, canEdit }: { mailbox: ConnectedMailbox; canEdit: boolean }) {
   const style = mailbox.writing_style;
@@ -648,7 +660,7 @@ function WritingStyle({ mailbox, canEdit }: { mailbox: ConnectedMailbox; canEdit
       <p className={styles.hint}>
         {ownSet ? "This mailbox's own choices, with the workspace's for the rest. " : "The workspace defaults. "}
         {canEdit
-          ? <Link to="/settings/email" className={styles.inlineLink}>Edit the workspace defaults</Link>
+          ? <a href="#workspace-defaults" className={styles.inlineLink}>Edit the workspace defaults</a>
           : null}
       </p>
     </section>

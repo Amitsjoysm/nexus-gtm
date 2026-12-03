@@ -97,9 +97,6 @@ const DoNotContactPage = lazyPage(
 const SettingsPage = lazyPage(() => import("@/pages/SettingsPage"), "SettingsPage");
 const SettingsLayout = lazyPage(() => import("@/pages/settings/SettingsLayout"), "SettingsLayout");
 const SettingsIndex = lazyPage(() => import("@/pages/settings/SettingsLayout"), "SettingsIndex");
-const EmailSettingsPage = lazyPage(
-  () => import("@/pages/settings/EmailSettings"), "EmailSettingsPage",
-);
 const BillingPage = lazyPage(() => import("@/pages/BillingPage"), "BillingPage");
 const AdminHealthPage = lazyPage(
   () => import("@/pages/AdminHealthPage"),
@@ -606,14 +603,10 @@ export function App() {
                       </RequireRole>
                     }
                   />
-                  <Route
-                    path="/settings/email"
-                    element={
-                      <RequireRole minRole="admin">
-                        <EmailSettingsPage />
-                      </RequireRole>
-                    }
-                  />
+                  {/* Email defaults merged into My mailboxes (2026-12-03). A child here rather
+                      than a top-level sibling, like every other tab, so the match is the parent's
+                      and does not depend on how two branches rank. */}
+                  <Route path="/settings/email" element={<Forward to="/settings/mailboxes" />} />
                   <Route
                     path="/settings/billing"
                     element={

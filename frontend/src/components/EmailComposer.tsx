@@ -334,7 +334,7 @@ export function EmailComposer({
       />
 
       {/* The draft deliberately ends at the sign-off: the signature block is appended from the
-          sending mailbox (Settings → My mailboxes for Gmail/Outlook, Settings → Email defaults for SMTP),
+          sending mailbox (Settings → My mailboxes, for both Gmail/Outlook and SMTP since 2026-12-03),
           so one rep's draft cannot go out under another's details, and regenerating never loses
           it. The hint used to be the only account of that; now it points at the thing itself. */}
       <p className={styles.hint}>
